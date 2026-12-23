@@ -3,7 +3,9 @@ package com.management.MonaLibrary.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.management.MonaLibrary.dto.request.BookIssueRequestDTO;
 import com.management.MonaLibrary.exception.InvalidReturnRequestException;
+import com.management.MonaLibrary.message.messagedto.BookModelTransportDTO;
 import com.management.MonaLibrary.message.messagedto.BookTransportDTO;
+import com.management.MonaLibrary.message.producers.BookAddProducerImpl;
 import com.management.MonaLibrary.message.producers.BookIssueProducerImpl;
 import com.management.MonaLibrary.message.producers.BookReturnProducerImpl;
 import com.management.MonaLibrary.model.BookTrackingModel;
@@ -40,14 +42,16 @@ public class StockService {
     public final ObjectMapper  objectMapper;
     public final BookIssueProducerImpl bookIssueProducer;
     public final BookReturnProducerImpl bookReturnProducer;
+    public final BookAddProducerImpl bookAddProducer;
 
-    public StockService(BookRepository bookRepository, BookTrackingRepository bookTrackingRepository, IdgeneratorUtil idgeneratorUtil, ObjectMapper objectMapper, BookIssueProducerImpl bookIssueProducer, BookReturnProducerImpl bookReturnProducer) {
+    public StockService(BookRepository bookRepository, BookTrackingRepository bookTrackingRepository, IdgeneratorUtil idgeneratorUtil, ObjectMapper objectMapper, BookIssueProducerImpl bookIssueProducer, BookReturnProducerImpl bookReturnProducer, BookAddProducerImpl bookAddProducer, BookAddProducerImpl bookAddProducer1) {
         this.bookRepository = bookRepository;
         this.bookTrackingRepository = bookTrackingRepository;
         this.idgeneratorUtil = idgeneratorUtil;
         this.objectMapper = objectMapper;
         this.bookIssueProducer = bookIssueProducer;
         this.bookReturnProducer = bookReturnProducer;
+        this.bookAddProducer = bookAddProducer1;
     }
 
     public void updateNewStocksForBooks(StockBooksRequestDto stockRequestDto, BookCategory category, Integer count){
@@ -69,6 +73,10 @@ public class StockService {
         }
 
         bookRepository.saveAll(models);
+        bookAddProducer.send(models.stream().map(x -> {
+            return objectMapper.convertValue(x, BookModelTransportDTO.class);
+        }).toList());
+
         logger.info("All books has been saved Successfully");
     }
 
@@ -133,7 +141,7 @@ public class StockService {
 
     /**
      * @param bookReturnRequestDTO
-     * Here @transactional  is used so that this method sticks to follow the ACID property, either all will happemm or NONE. No in between
+     * Here @transactional  is used so that this method sticks to follow the ACID property, either all will happen or NONE. No in between
      */
     @Transactional
     public void returnBooks(BookReturnRequestDTO bookReturnRequestDTO){
@@ -145,7 +153,7 @@ public class StockService {
         List<BookTrackingModel> bookTrackingModels = bookTrackingRepository.findBooksTrackingRecordWhichAreNotReturnedYetWithGivenIsbns(isbns);
         List<BookModel> bookModels= bookRepository.findAllByISBNIn(isbns);
         if(bookModels.size()!= isbns.size()){
-            //This check will catch an User trying to return an old copy of a book he earlier issued at.
+            //This check will catch a User trying to return an old copy of a book he earlier issued at.
             logger.error("User with id {} is trying to return a book which is not issued under his name , it might be an old copy of a book he took earlier.",
                     bookReturnRequestDTO.personId());
             throw new InvalidReturnRequestException("Some of thw Books asked for return were never issues in that User's name");
@@ -169,7 +177,7 @@ public class StockService {
         bookTrackingRepository.saveAll(bookTrackingModels);
         bookRepository.updateBooksToAvailableWhereISBNs(isbns);
         //sendBookReturnEvents(bookTrackingModels);
-        //Not calling this methid , since calls withing the methods of same class cannot be managed  by @Transactional for Rollback
+        //Not calling this method , since calls withing the methods of same class cannot be managed  by @Transactional for Rollback
         List<BookTransportDTO> list = bookTrackingModels.stream().map(x -> {
             return objectMapper.convertValue(x, BookTransportDTO.class);
         }).toList();

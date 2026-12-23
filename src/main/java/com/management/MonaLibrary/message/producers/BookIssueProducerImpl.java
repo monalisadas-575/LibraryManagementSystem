@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * This classis to send BookIssue event for every book a student has issued.
- * This means , if a user issues 5 books at at time , then , 5 separate bookEvents will be sent out.
+ * This means , if a user issues 5 books at a time , then , 5 separate bookEvents will be sent out.
  */
 @Component
 public class BookIssueProducerImpl extends MyProducer<BookTransportDTO> {

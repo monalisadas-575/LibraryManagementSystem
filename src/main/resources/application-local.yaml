@@ -1,0 +1,7 @@
+spring:
+  data:
+    mongodb:
+      uri: mongodb://localhost:27017/mylibrary
+      host: localhost
+      port: 27017
+      database: mylibrary

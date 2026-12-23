@@ -1,7 +1,8 @@
 spring:
+  profiles.active: local
   data:
     mongodb:
-      uri: mongodb+srv://monalisadas575_db_user:A1jtZiwa7f38BpsG@myfreecluster0.vvzlhdp.mongodb.net/mySpringBootPractise
+      uri: mongodb+srv://${mongo-user}:${mongo-password}@myfreecluster0.vvzlhdp.mongodb.net/mySpringBootPractise
   rabbitmq:
     host: localhost
     port: 5675
@@ -23,6 +24,10 @@ spring:
           destination: education.management
           contentType: application/json
           binder: rabbit
+        bookadd-out-0:
+            destination: library.management
+            contentType: application/json
+            binder: rabbit
       rabbit:
         bindings:
           bookissue-out-0:
@@ -33,6 +38,10 @@ spring:
             producer:
               declareExchange: true
               routing-key-expression: "'library.book.return'"
+          bookadd-out-0:
+            producer:
+              declareExchange: true
+              routing-key-expression: "'library.book.add'"
 
 
 #com:
