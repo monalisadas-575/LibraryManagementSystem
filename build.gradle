@@ -1,12 +1,13 @@
 plugins {
+	id 'java'
 	id 'java-library'
-	id 'org.springframework.boot' version '3.4.5'
+	id 'org.springframework.boot' version '4.0.9'
 	id 'io.spring.dependency-management' version '1.1.7'
 }
 
 group = 'com.management'
 version = '0.0.1-SNAPSHOT'
-description = 'Library Management system project withSpring Boot with JPA & RabbitMq'
+description = 'Library Management system project with Spring AI'
 
 java {
 	toolchain {
@@ -14,8 +15,8 @@ java {
 	}
 }
 ext {
-	// 2024.0.0 is the compatible Spring Cloud release train for Spring Boot 3.4.x
-	set('springCloudVersion', "2024.0.0")
+	set('springAiVersion', "2.0.1")
+	set('springCloudVersion', "2025.1.4")
 }
 
 configurations {
@@ -29,6 +30,7 @@ repositories {
 }
 dependencyManagement {
 	imports {
+		mavenBom "org.springframework.ai:spring-ai-bom:${springAiVersion}"
 		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${springCloudVersion}"
 	}
 }
@@ -39,6 +41,11 @@ dependencies {
 	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.1.0'
 	implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
 	implementation("org.springframework.cloud:spring-cloud-function-context")
+
+//	implementation 'org.springframework.ai:spring-ai-starter-model-deepseek'
+	implementation 'org.springframework.ai:spring-ai-starter-model-bedrock-converse'
+
+
 	//implementation("org.springframework.cloud:spring-cloud-stream:4.0.3")
 	implementation("org.springframework.cloud:spring-cloud-stream-binder-rabbit")
 //	implementation("org.springframework.boot:spring-boot-starter-security")
